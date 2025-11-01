@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project ARGUS - Live Dashboard</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/layout.css') }}">
+    
+</head>
+<body>
+
+    <div id="starfield-background">
+        <div id="stars1"></div>
+        <div id="stars2"></div>
+        <div id="stars3"></div>
+    </div>
+    
+    <!-- === NEW PLANETS BACKGROUND ELEMENTS === -->
+    <img src="{{ url_for('static', filename='saturn.png') }}" alt="Floating Saturn" class="cosmic-planet" id="planet-saturn">
+    <img src="{{ url_for('static', filename='mars.png') }}" alt="Floating Mars" class="cosmic-planet" id="planet-mars">
+    <img src="{{ url_for('static', filename='sun.png') }}" alt="Parallax Sun" class="cosmic-planet" id="planet-sun">
+    
+    <!-- === NAVIGATION BAR (UPDATED FOR HOME) === -->
+    <nav class="main-nav">
+        <div class="nav-links">
+            <button class="nav-link" data-page="page-dashboard">Dashboard</button>
+            <button class="nav-link active" data-page="page-home">Home</button>
+            <button class="nav-link" data-page="page-mission-briefing">Mission Briefing</button>
+            <button class="nav-link" data-page="page-robot">Robot Design</button>
+            <button class="nav-link" data-page="page-team">Team</button>
+        </div>
+    </nav>
+    <!-- === NEW NAVIGATION BEAM === -->
+    <div class="nav-beam"></div>
+    <!-- End Navigation Bar -->
+
+    <div class="container">
+        
+        <!-- ================================================== -->
+        <!-- === SECTION 0: HOME (REDESIGNED) === -->
+        <!-- ================================================== -->
+        <section class="page active" id="page-home">
+            
+            <div class="home-layout">
+
+                <!-- Logo with Rotating Aura (Left Slide) -->
+                <div class="logo-wrapper">
+                    <div class="logo-aura"></div>
+                    <img src="static/The_ocd.png" alt="Project ARGUS Logo" class="logo" style="width: 100%; height: 100%; filter: drop-shadow(0 0 20px var(--neon-blue));">
+                </div>
+
+                <!-- Motto & Tagline (Left Slide) -->
+                <header class="cinematic-header text-center">
+                    <p class="home-motto">PROJECT ARGUS: Autonomous Exploration System</p>
+                    <h1 class="home-main-title">"Exploring the unknown with autonomous precision."</h1>
+                    <p class="home-tagline">ARGUS is an intelligent environmental scout built to navigate and explore hazardous terrains.</p>
+                </header>
+
+                <!-- Mission/Vision Panels (Right Slide - Richer Content) -->
+                <div class="mission-vision-grid animated-item" style="animation-delay: 0.8s; opacity: 0;">
+                    
+                    <!-- MISSION DIRECTIVE PANEL -->
+                    <div class="panel directive-panel mission-card">
+                        <div class="home-panel-title">MISSION DIRECTIVE | AI EXPLORATION</div>
+                        <p>
+                            To develop next-generation autonomous exploration systems designed for **hostile or inaccessible environments**. ARGUS integrates real-time sensor fusion, adaptive AI navigation, and environmental analysis to ensure reliability under extreme conditions.
+                        </p>
+                    </div>
+
+                    <!-- SYSTEM VISION PANEL -->
+                    <div class="panel directive-panel vision-card">
+                        <div class="home-panel-title">SYSTEM VISION | FRONTIER ADVANCEMENT</div>
+                        <p>
+                            To merge robotics, AI, and human ingenuity into a unified exploration framework. ARGUS symbolizes the frontier where machine precision meets environmental awareness—advancing scientific discovery, sustainability, and safety for the next era of exploration.
+                        </p>
+                    </div>
+                </div>
+            
+                <!-- Launch Panel (Interactive Component) -->
+                <div id="launch-sequence-panel" class="panel text-center">
+                    <div id="launch-status" class="launch-status">
+                        System Status: READY
+                    </div>
+                    
+                    <button 
+                        class="control-btn launch-btn" 
+                        data-command="GOTO_DASHBOARD" 
+                        data-page="page-dashboard" 
+                        id="launch-dashboard-btn"
+                        onclick="initiateLaunchSequence()"
+                    >
+                        SYSTEM ACTIVATION
+                    </button>
+                </div>
+
+            </div>
+        </section>
+        
+        <!-- ================================================== -->
+        <!-- === SECTION 1: DASHBOARD === -->
+        <!-- ================================================== -->
+        <section class="page" id="page-dashboard">
+            <header class="header animated-item" style="animation-delay: 100ms;">
+                <img src="static/The_ocd.png" alt="Project ARGUS Logo" class="logo">
+                <h1>PROJECT ARGUS</h1>
+                <p class="subtitle">Autonomous Environmental Scout – Live Dashboard</p>
+            </header>
+
+            <div class="panel status-panel animated-item" style="animation-delay: 200ms;">
+                <div class="panel-label">Rover Status</div>
+                <div class="status-display status-INITIALIZING" id="rover-status">
+                    INITIALIZING
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="panel stat-card animated-item" style="animation-delay: 300ms;">
+                    <div class="panel-label">Distance</div>
+                    <div class="value">
+                        <span id="distance-value">0</span>
+                        <span class="unit">cm</span>
+                    </div>
+                </div>
+                
+                <div class="panel stat-card animated-item" style="animation-delay: 400ms;">
+                    <div class="panel-label">Battery Life</div>
+                    <div class="battery-display">
+                        <div class="battery-icon">
+                            <div class="battery-fill" id="battery-fill"></div>
+                        </div>
+                        <div class="battery-value">
+                            <span id="battery-value">0</span>
+                            <span class="unit">%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel mission-control-panel animated-item" style="animation-delay: 500ms;">
+                <div class="panel-label">Mission Control</div>
+                <div class="control-buttons">
+                    <button class="control-btn" data-command="START_MISSION" onclick="sendMissionCommand('START_MISSION')">Start Mission</button>
+                    <button class="control-btn" data-command="PAUSE" onclick="sendMissionCommand('PAUSE')">Pause</button>
+                    <button class="control-btn" data-command="RETURN_HOME" onclick="sendMissionCommand('RETURN_HOME')">Return Home</button>
+                    <button class="control-btn" data-command="SHUTDOWN" onclick="sendMissionCommand('SHUTDOWN')">Shutdown</button>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ================================================== -->
+        <!-- === SECTION 2: MISSION BRIEFING === -->
+        <!-- ================================================== -->
+        <section class="page" id="page-mission-briefing">
+    
+            <div class="about-particles">
+                <div class="particle-layer layer-1"></div>
+                <div class="particle-layer layer-2"></div>
+            </div>
+        
+            <div class="panel about-panel animated-item">
+                
+                <h1 class="about-header-glow">About Project ARGUS</h1>
+                
+                <p><strong>Project ARGUS</strong> is a prototype for a next-generation autonomous environmental scout. Designed for exploration and monitoring, its primary mission is to operate in areas too hazardous or inaccessible for human personnel.</p>
+                
+                <p>It utilizes a <strong>dual-processor architecture</strong> for maximum reliability. A Raspberry Pi serves as the high-level "Brain," handling navigation logic and communication, while an Arduino Uno acts as the "Nervous System" for deterministic, real-time motor control and sensor acquisition.</p>
+        
+                <h2 class="telemetry-header-glow">Live Telemetry</h2>
+                
+                <ul class="telemetry-list-glow">
+                    <li>
+                        <strong>Distance</strong>
+                        <span>Measured by the HC-SR04 ultrasonic sensor to provide real-time obstacle avoidance.</span>
+                    </li>
+                    <li>
+                        <strong>Battery Life</strong>
+                        <span>Monitored via a voltage divider circuit to ensure a safe return before power depletion.</span>
+                    </li>
+                </ul>
+            </div>
+        </section>
+        
+        <!-- ================================================== -->
+        <!-- === NEW SECTION 3: ROBOT DESIGN === -->
+        <!-- ================================================== -->
+        <section class="page" id="page-robot">
+            <header class="header">
+                <h1 class="home-main-title">Robot Design & Architecture</h1>
+                <p class="subtitle">Inside the engineering of ARGUS — a fusion of mechanics, intelligence, and precision.</p>
+            </header>
+            
+            <div class="panel">
+                <div class="robot-grid">
+                    
+                    <div class="robot-card panel">
+                        <h3>🧠 Control Systems</h3>
+                        <p>ARGUS operates on a robust **dual-processor architecture**, utilizing a Raspberry Pi for high-level AI navigation and decision-making, seamlessly coordinating with an Arduino Uno for critical, real-time motor control and sensor processing.</p>
+                    </div>
+
+                    <div class="robot-card panel">
+                        <h3>⚙️ Mechanical Framework</h3>
+                        <p>The chassis structure and mechanical assembly were engineered for durability and efficiency in hostile environments. Precise motor control systems translate software commands into stable, reliable physical movement.</p>
+                    </div>
+                    
+                    <div class="robot-card panel">
+                        <h3>🔋 Power & Telemetry</h3>
+                        <p>The **onboard power management** system includes robust battery packs and voltage safety circuits, ensuring the rover operates within defined energy parameters while providing continuous telemetry feedback to the live dashboard.</p>
+                    </div>
+                </div>
+                
+                <div class="robot-schematic">
+                    [ Placeholder: Animated Robot Blueprint Schematic ]
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ================================================== -->
+        <!-- === SECTION 4: TEAM === -->
+        <!-- ================================================== -->
+        <section class="page" id="page-team">
+            
+            <div class="panel team-panel animated-item">
+                <h2 class="telemetry-header">Meet The Team</h2>
+                
+                <div class="team-grid">
+                    
+                    <!-- Suad Huseynli -->
+                    <div class="team-member-card">
+                        <h3>Suad Huseynli</h3>
+                        <p>
+                            **Lead Developer & Creative Designer.** Suad spearheaded the website's technical development and artistic direction, ensuring the dashboard is both highly functional and delivers a modern, immersive user experience.
+                        </p>
+                    </div>
+                    
+                    <!-- Mustafa Zeynalli -->
+                    <div class="team-member-card">
+                        <h3>Mustafa Zeynalli</h3>
+                        <p>
+                            **Software Collaborator & Interface Optimizer.** Mustafa contributed key front-end improvements and supported the implementation of interactive components, guaranteeing a refined layout and seamless user-interface performance.
+                        </p>
+                    </div>
+                    
+                    <!-- Farid Mammadov -->
+                    <div class="team-member-card">
+                        <h3>Farid Mammadov</h3>
+                        <p>
+                            **Hardware Communication Engineer.** Farid designed the core robot control logic and integrated the critical communication protocols, enabling the precise interface between the dashboard and the Raspberry Pi/Arduino systems.
+                        </p>
+                    </div>
+
+                    <!-- Turan Hasanzade -->
+                    <div class="team-member-card">
+                        <h3>Turan Hasanzade</h3>
+                        <p>
+                            **Robotics Programmer & Algorithm Specialist.** Turan focused on complex robot programming and algorithm development, ensuring stable system performance and the highly accurate, coordinated movement control of the ARGUS rover.
+                        </p>
+                    </div>
+                    
+                    <!-- Alexei Khovrenkov -->
+                    <div class="team-member-card">
+                        <h3>Alexei Khovrenkov</h3>
+                        <p>
+                            **Presentation & Cross-Team Coordination.** Alexei was vital in structuring the project's external narrative, designing the final presentation, and providing organizational support for documentation and crucial cross-team tasks.
+                        </p>
+                    </div>
+                    
+                    <!-- Khoi Nguyen Hoang -->
+                    <div class="team-member-card">
+                        <h3>Khoi Nguyen Hoang</h3>
+                        <p>
+                            **Mechanical Design & Fabrication Specialist.** Khoi managed all aspects of 3D printing and mechanical assembly, constructing the robot's physical structure and refining its hardware design for maximum efficiency and durability.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+        </section>
+        
+    </div> <!-- /container -->
+
+    <footer class="footer">
+        Project ARGUS | Odyssey 2025 | Team The OCD
+    </footer>
+
+    <div id="toast" class="toast-notification">
+        Command Sent: <span id="toast-message"></span>
+    </div>
+
+
+    <script src="{{url_for('static', filename='script/script.js')}}"></script>
+
+</body>
+</html>

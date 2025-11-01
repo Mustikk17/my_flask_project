@@ -1,0 +1,458 @@
+/* ----------------------------------------------------------------- */
+/* --- FIXED LAYOUT AND SWITCHING CSS --- */
+/* ----------------------------------------------------------------- */
+    
+/* FIX: Adjust body padding for navbar height and new top margin */
+body {
+    padding-top: 75px; 
+    padding-bottom: 4rem; 
+    position: relative;
+}
+
+/* FIX: Move Navbar slightly lower (15px from top edge) */
+.main-nav {
+    position: fixed; 
+    top: 15px !important; 
+    left: 0;
+    width: 100%;
+    /* Z-index bump to ensure the beam sits just below it */
+    z-index: 100;
+}
+
+/* FIX: Container holds absolute children and sets initial visual spacing */
+.container {
+    min-height: 100vh;
+    position: relative; 
+    /* NEW SPACING: Pushes content down for visual balance */
+    padding-top: 4rem; 
+}
+
+/* FIX: Visibility and Stacking Context for Pages */
+.page {
+    /* STACKING FIX: Absolute positioning makes all pages occupy the same space */
+    position: absolute; 
+    left: 0;
+    width: 100%;
+    min-height: 100vh;
+    
+    /* NEW SPACING: Pushes page content further down inside the container */
+    top: 4rem; 
+    
+    /* VISIBILITY FIX: Controlled by opacity/pointer-events only (no display: none) */
+    opacity: 0;
+    pointer-events: none;
+    
+    /* Fade and subtle slide transition */
+    transform: translateY(15px);
+    transition: opacity 0.4s ease, transform 0.4s ease; 
+    z-index: 1; 
+}
+
+.page.active {
+    /* Active state: Fully visible, clickable, no translation */
+    opacity: 1;
+    pointer-events: all;
+    transform: translateY(0);
+    z-index: 2;
+}
+
+/* Override the old page load animation for dynamic switching */
+.page .animated-item {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+}
+
+/* Ensure starfield is deep background */
+#starfield-background {
+    z-index: -5 !important; 
+}
+
+/* --- HOME SECTION SPECIFIC STYLES --- */
+.home-motto {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--neon-blue);
+    text-shadow: 0 0 10px rgba(0, 123, 255, 0.6);
+    margin-bottom: 1rem;
+    letter-spacing: 0.5px;
+}
+
+.home-tagline {
+    font-size: 1.1rem;
+    color: var(--text-secondary);
+    margin-bottom: 3rem;
+}
+
+.mission-vision-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+@media (min-width: 600px) {
+    .mission-vision-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+.home-panel-title {
+    font-weight: 700;
+    color: var(--accent-orange);
+    margin-bottom: 0.5rem;
+    font-size: 1rem;
+}
+
+/* === NEW CINEMATIC HOME STYLES === */
+
+/* 1. Animations */
+@keyframes rotateAura {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+@keyframes fadeInSlideLeft {
+    from { opacity: 0; transform: translateX(-50px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+@keyframes fadeInSlideRight {
+    from { opacity: 0; transform: translateX(50px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+@keyframes pulseGlow {
+    0% { box-shadow: 0 0 15px rgba(180, 0, 255, 0.4); }
+    50% { box-shadow: 0 0 30px rgba(180, 0, 255, 0.8); }
+    100% { box-shadow: 0 0 15px rgba(180, 0, 255, 0.4); }
+}
+@keyframes glowBorderPulse {
+    0% { border-color: rgba(30, 100, 240, 0.4); }
+    100% { border-color: rgba(0, 123, 255, 0.8); }
+}
+@keyframes slowRotate {
+    to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+@keyframes pulseSoft {
+    0%, 100% { filter: drop-shadow(0 0 5px rgba(0, 123, 255, 0.4)); opacity: 0.8; }
+    50% { filter: drop-shadow(0 0 15px rgba(0, 123, 255, 0.8)); opacity: 1; }
+}
+@keyframes zeroGravityFloat1 {
+    0% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(15px, -20px) scale(1.02); }
+    100% { transform: translate(0, 0) scale(1); }
+}
+@keyframes zeroGravityFloat2 {
+    0% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(-10px, 30px) scale(0.98); }
+    100% { transform: translate(0, 0) scale(1); }
+}
+@keyframes beamMove {
+    0% { background-position: 0% 0; }
+    100% { background-position: 100% 0; }
+}
+
+/* 2. Layout (Use flex for dynamic centering and spacing) */
+.home-layout {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    max-width: 1000px; /* Increased max width for cinematic feel */
+    margin: 0 auto;
+    padding: 0 1rem;
+}
+
+/* 3. Logo Aura (Cinematic Intro) */
+.logo-wrapper {
+    position: relative;
+    width: 150px;
+    height: 150px;
+    margin-bottom: 3rem;
+    animation: fadeInSlideLeft 1s ease-out forwards;
+    animation-delay: 0.2s !important;
+    opacity: 0;
+    z-index: 10;
+}
+.logo-aura {
+    content: '';
+    position: absolute;
+    top: -20px;
+    left: -20px;
+    width: 190px;
+    height: 190px;
+    border: 2px solid var(--neon-blue);
+    border-radius: 50%;
+    opacity: 0.2;
+    animation: rotateAura 60s linear infinite;
+}
+
+/* 4. Cinematic Text */
+.cinematic-header {
+    opacity: 0;
+    animation: fadeInSlideLeft 1s ease-out forwards;
+    animation-delay: 0.5s !important;
+    text-shadow: 0 0 15px rgba(0, 123, 255, 0.4);
+    margin-top: 0;
+    margin-bottom: 2.5rem;
+}
+
+.home-main-title {
+    font-size: 3.5rem;
+    font-weight: 900;
+    color: var(--text-primary);
+    text-shadow: 0 0 15px rgba(0, 123, 255, 0.6);
+    margin: 0;
+    letter-spacing: 2px;
+}
+
+/* 5. Mission/Vision Panels (Sliding from Right) */
+.mission-vision-grid {
+    animation: fadeInSlideRight 1s ease-out forwards;
+    animation-delay: 0.8s !important;
+    opacity: 0;
+}
+
+/* Custom Panel Styling for Home Section */
+.directive-panel {
+    min-height: 200px; /* Increased minimum height for grander presence */
+    padding: 2.5rem;
+    animation: pulseGlow 4s infinite alternate ease-in-out;
+    border: 2px solid; /* Make border stronger */
+    border-image: linear-gradient(to right, var(--neon-purple), var(--neon-blue)) 1;
+    box-shadow: 0 0 20px rgba(0, 123, 255, 0.3);
+    text-align: left;
+}
+.directive-panel p {
+    color: var(--text-secondary);
+    font-size: 1rem;
+    line-height: 1.6;
+}
+.directive-panel .home-panel-title {
+    font-size: 1.1rem;
+    letter-spacing: 1px;
+    text-shadow: 0 0 5px var(--accent-orange);
+}
+
+/* 6. Launch Sequence Panel */
+#launch-sequence-panel {
+    margin-top: 5rem;
+    padding: 2.5rem 3rem;
+    border: 1px solid var(--neon-purple);
+    box-shadow: 0 0 15px rgba(180, 0, 255, 0.6);
+    animation: glowBorderPulse 3s infinite alternate; /* New border pulse animation */
+    width: 100%;
+    max-width: 450px;
+    opacity: 0;
+    transition: opacity 0.5s ease-out;
+}
+
+.launch-status {
+    font-family: monospace;
+    color: var(--accent-green);
+    font-size: 1.25rem;
+    margin-bottom: 1.5rem;
+    height: 1.5em; /* Prevent layout shift */
+}
+
+/* Loading Ring Effect */
+.launch-ring {
+    border: 4px solid rgba(0, 123, 255, 0.2);
+    border-top: 4px solid var(--neon-blue);
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    animation: spin 1s linear infinite;
+    display: inline-block;
+    vertical-align: middle;
+    margin-right: 10px;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Custom Button Style for Launch */
+.launch-btn {
+    font-size: 1.2rem;
+    padding: 1rem 2rem;
+    letter-spacing: 2px;
+    border-color: var(--neon-blue);
+    text-shadow: 0 0 8px var(--neon-blue);
+}
+
+/* --- DELETED CORE EMBLEM STYLES --- */
+#argus-core-emblem {
+    /* This element is deleted from HTML, but we keep the style block clean */
+    display: none; 
+}
+
+/* Ensure the main logo on the page has higher z-index than the background emblem */
+.logo-wrapper {
+    z-index: 10;
+}
+
+/* --- NEW PLANET STYLES --- */
+.cosmic-planet {
+    position: fixed;
+    z-index: -6; /* Behind argus-core-emblem (z-index: 0) and starfield (z-index: -5) */
+    opacity: 0.3; 
+    transition: transform 0.1s ease;
+    /* Added glow for immersion */
+    filter: drop-shadow(0 0 15px rgba(0, 123, 255, 0.2)) saturate(1.2); 
+    
+    will-change: transform; 
+}
+
+#planet-saturn {
+    top: 5%;
+    right: 0%;
+    width: 300px; /* Base size */
+    animation: zeroGravityFloat1 25s ease-in-out infinite alternate;
+}
+
+#planet-mars {
+    bottom: 5%;
+    left: 0%;
+    width: 200px; /* Base size */
+    animation: zeroGravityFloat2 20s ease-in-out infinite alternate;
+}
+
+#planet-sun {
+    bottom: 5%;
+    left: 0%;
+    width: 500px; /* Base size */
+    /* animation: zeroGravityFloat2 20s ease-in-out infinite alternate; */
+}
+
+@media (max-width: 768px) {
+    #planet-saturn {
+        width: 150px;
+        right: -50px;
+    }
+    #planet-mars {
+        width: 100px;
+        left: -30px;
+    }
+    #planet-sun {
+        width: 300px;
+        left: -30px;
+    }
+}
+
+/* New Zero Gravity Float Keyframes */
+@keyframes zeroGravityFloat1 {
+    0% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(15px, -20px) scale(1.02); }
+    100% { transform: translate(0, 0) scale(1); }
+}
+@keyframes zeroGravityFloat2 {
+    0% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(-10px, 30px) scale(0.98); }
+    100% { transform: translate(0, 0) scale(1); }
+}
+
+/* --- NEW NAVIGATION BEAM --- */
+.nav-beam {
+    position: fixed;
+    top: 73px; /* Just below main-nav (15px top + approx 58px height) */
+    left: 0;
+    width: 100%;
+    height: 2px;
+    z-index: 99; /* Below nav (100), above content (2) */
+    opacity: 0.4;
+    background: linear-gradient(
+        to right, 
+        transparent 0%, 
+        var(--neon-blue) 10%, 
+        var(--neon-purple) 50%, 
+        var(--neon-blue) 90%, 
+        transparent 100%
+    );
+    background-size: 200% 100%; /* Double size for smooth movement */
+    animation: beamMove 20s linear infinite;
+}
+
+/* --- NAVIGATION HOVER GLOWS --- */
+.nav-links button.nav-link {
+    /* Existing styles preserved */
+    position: relative;
+    overflow: hidden; /* Hide the initial underline */
+    transition: color 0.3s ease, text-shadow 0.3s ease;
+}
+
+.nav-links button.nav-link:hover,
+.nav-links button.nav-link.active {
+    color: var(--text-primary);
+    text-shadow: 0 0 10px var(--neon-blue); /* Text glow on hover/active */
+    background-color: transparent;
+}
+
+/* Animated Underline (Aura Expand) */
+.nav-links button.nav-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%) scaleX(0); /* Start hidden and centered */
+    width: 100%;
+    max-width: 90%;
+    height: 2px;
+    background: linear-gradient(to right, var(--neon-purple), var(--neon-blue));
+    box-shadow: 0 0 8px var(--neon-blue);
+    transition: transform 0.3s ease-out;
+    z-index: 10;
+}
+
+.nav-links button.nav-link:hover::after,
+.nav-links button.nav-link.active::after {
+    transform: translateX(-50%) scaleX(1); /* Expand on hover/active */
+}
+
+/* --- ROBOT DESIGN SECTION STYLES --- */
+.robot-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    margin-top: 2rem;
+}
+@media (min-width: 768px) {
+    .robot-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+.robot-card {
+    min-height: 250px;
+    padding: 1.5rem;
+    text-align: left;
+    border-left: 3px solid var(--accent-red);
+    transition: all 0.3s ease;
+}
+
+.robot-card h3 {
+    color: var(--accent-orange);
+    font-size: 1.2rem;
+    margin-bottom: 0.5rem;
+    text-shadow: 0 0 5px rgba(240, 136, 62, 0.5);
+}
+
+.robot-schematic {
+    width: 100%;
+    height: 200px;
+    border: 2px dashed rgba(0, 123, 255, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1.5rem;
+    font-size: 1.5rem;
+    color: var(--neon-blue);
+    text-shadow: 0 0 10px var(--neon-blue);
+    animation: pulse-glow-line 5s infinite alternate; /* Reuse glow pulse */
+}
+
+/* New Keyframes for Robot Schematic Pulse */
+@keyframes pulse-glow-line {
+    from { opacity: 0.7; box-shadow: 0 0 10px var(--neon-blue); }
+    to { opacity: 1; box-shadow: 0 0 15px var(--neon-blue); }
+}
